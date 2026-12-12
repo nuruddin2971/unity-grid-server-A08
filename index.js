@@ -1,47 +1,26 @@
 import express from "express";
 import "dotenv/config";
-import { MongoClient, ObjectId } from "mongodb";
-import cors from "cors";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { MongoClient } from "mongodb";
 
 const app = express();
-app.use(cors());
-app.use(express.json());
 
-const port = process.env.PORT || 8000;
+const port = 8000;
 
 const client = new MongoClient(process.env.MONGODB_URI);
-let groupCollection;
 
-// ডাটাবেস কানেকশন ফাংশন
-async function connectToMongoDB() {
+export async function connectToMongoDB() {
   try {
-    if (!groupCollection) {
-      await client.connect();
-      console.log("You successfully connected to MongoDB!");
-      const db = client.db("studycircle");
-      groupCollection = db.collection("groups");
-    }
-    return groupCollection;
+    await client.connect();
+    console.log("You successfully connected to MongoDB!");
+    return client;
   } catch (err) {
-    console.error("MongoDB Connection Error:", err);
-    throw err;
+    console.dir(err);
   }
 }
 
-// একটি মিডলওয়্যার যা প্রতিটি রিকোয়েস্টের আগে ডাটাবেস কানেক্টেড কিনা নিশ্চিত করে
-app.use(async (req, res, next) => {
-  try {
-    await connectToMongoDB();
-    next();
-  } catch (error) {
-    res.status(500).json({ error: "Database connection failed" });
-  }
-});
-
-// const mongoClient = await connectToMongoDB();
-// const db = mongoClient.db("mission-scic");
-// const productCollection = db.collection("products");
+const mongoClient = await connectToMongoDB();
+const db = mongoClient.db("unity-grid");
+const productCollection = db.collection("products");
 
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
