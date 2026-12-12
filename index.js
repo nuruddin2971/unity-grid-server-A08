@@ -1,29 +1,58 @@
 import express from "express";
 import "dotenv/config";
 import { MongoClient } from "mongodb";
+import cors from "cors";
 
 const app = express();
+app.use(cors());
+app.use(express.json());
 
 const port = 8000;
 
 const client = new MongoClient(process.env.MONGODB_URI);
+let groupCollection;
+
+// database connection function
 
 export async function connectToMongoDB() {
   try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-    return client;
+    if (!groupCollection) {
+      await client.connect();
+      console.log("You successfully connected to MongoDB!");
+      const db = client.db("unity-grid");
+      groupCollection = db.collection("groups");
+    }
+    return groupCollection;
   } catch (err) {
-    console.dir(err);
+    console.error("MongoDB Connection Error:", err);
+    throw err;
   }
 }
 
 const mongoClient = await connectToMongoDB();
-const db = mongoClient.db("unity-grid");
-const productCollection = db.collection("products");
 
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
+});
+
+app.post("/create-event", async (req, res) => {
+  const data = req.body;
+  const result = await groupCollection.insertOne(data);
+  res.send(result);
+});
+
+app.get("/create-event", async (req, res) => {
+  try {
+    const groups = await groupCollection
+      .find()
+      .sort({ createdAt: -1 })
+      .toArray();
+    res.send(groups);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failded to fetch groups", error: err.message });
+  }
 });
 
 app.listen(port, () => {
