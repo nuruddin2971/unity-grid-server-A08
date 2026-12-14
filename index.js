@@ -7,7 +7,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const port = 8000;
+const port = process.env.PORT;
 
 const client = new MongoClient(process.env.MONGODB_URI);
 let groupCollection;
@@ -16,13 +16,10 @@ let groupCollection;
 
 export async function connectToMongoDB() {
   try {
-    if (!groupCollection) {
-      await client.connect();
-      console.log("You successfully connected to MongoDB!");
-      const db = client.db("unity-grid");
-      groupCollection = db.collection("groups");
-    }
-    return groupCollection;
+    // await client.connect();
+    console.log("You successfully connected to MongoDB!");
+
+    return client;
   } catch (err) {
     console.error("MongoDB Connection Error:", err);
     throw err;
@@ -31,7 +28,8 @@ export async function connectToMongoDB() {
 
 const mongoClient = await connectToMongoDB();
 
-
+const db = mongoClient.db("unity-grid");
+groupCollection = db.collection("groups");
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
 });
@@ -61,3 +59,5 @@ app.get("/create-event", async (req, res) => {
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
+
+export default app;
