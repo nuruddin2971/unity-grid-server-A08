@@ -31,16 +31,19 @@ export async function connectToMongoDB() {
 
 const mongoClient = await connectToMongoDB();
 
+
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
 });
 
+// Create event page er jonno data create kora and data server e send kora
 app.post("/create-event", async (req, res) => {
   const data = req.body;
   const result = await groupCollection.insertOne(data);
   res.send(result);
 });
 
+// Create event page er jonno data read kora and data server theke show kora.
 app.get("/create-event", async (req, res) => {
   try {
     const groups = await groupCollection
