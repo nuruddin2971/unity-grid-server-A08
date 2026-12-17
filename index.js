@@ -1,16 +1,24 @@
 import express from "express";
 import "dotenv/config";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
 
 const app = express();
-app.use(cors());
+// app.use(cors());
+app.use(
+  cors({
+    origin: ["http://localhost:3000", "https://your-production-domain.com"],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(express.json());
 
 const port = process.env.PORT;
 
 const client = new MongoClient(process.env.MONGODB_URI);
-let groupCollection;
+let eventCollection;
 
 // database connection function
 
@@ -29,7 +37,7 @@ export async function connectToMongoDB() {
 const mongoClient = await connectToMongoDB();
 
 const db = mongoClient.db("unity-grid");
-groupCollection = db.collection("groups");
+eventCollection = db.collection("events");
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
 });
@@ -37,22 +45,71 @@ app.get("/", (req, res) => {
 // Create event page er jonno data create kora and data server e send kora
 app.post("/create-event", async (req, res) => {
   const data = req.body;
-  const result = await groupCollection.insertOne(data);
+  const result = await eventCollection.insertOne(data);
   res.send(result);
 });
 
 // Create event page er jonno data read kora and data server theke show kora.
 app.get("/create-event", async (req, res) => {
   try {
-    const groups = await groupCollection
+    const events = await eventCollection
       .find()
       .sort({ createdAt: -1 })
       .toArray();
-    res.send(groups);
+    res.send(events);
   } catch (err) {
     res
       .status(500)
-      .send({ message: "Failded to fetch groups", error: err.message });
+      .send({ message: "Failded to fetch events", error: err.message });
+  }
+});
+
+// View Event button e click korle View Event Page e niye jabe. jekhane Event page tar details dekhabe
+app.get("/events/:id", async (req, res) => {
+  try {
+    const event = await eventCollection.findOne({
+      _id: new ObjectId(req.params.id),
+    });
+    if (!event) return res.status(404).send({ message: "Event not found" });
+    res.send(event);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failed to fetch event", error: err.message });
+  }
+});
+
+// Event e joined korar jonno data create kora and data server e send kora
+app.post("/events/:id/join", async (req, res) => {
+  try {
+    const { email } = req.body;
+    const eventId = req.params.id;
+
+    if (!email) return res.status(400).send({ message: "Email is required" });
+
+    const event = await eventCollection.findOne({ _id: new ObjectId(eventId) });
+    if (!event) return res.status(404).send({ message: "Event not found" });
+
+    if (event.userEmail === email) {
+      return res
+        .status(400)
+        .send({ message: "You are the creator of this event" });
+    }
+
+    if (event.members && event.members.includes(email)) {
+      return res
+        .status(400)
+        .send({ message: "You have already joined this event" });
+    }
+
+    const result = await eventCollection.updateOne(
+      { _id: new ObjectId(eventId) },
+      { $addToSet: { members: email } },
+    );
+
+    res.send({ success: true, message: "Joined successfully", result });
+  } catch (err) {
+    res.status(500).send({ message: "Failed to join", error: err.message });
   }
 });
 
