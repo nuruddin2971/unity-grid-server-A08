@@ -113,6 +113,22 @@ app.post("/events/:id/join", async (req, res) => {
   }
 });
 
+// Home page e data show korar jonno
+app.get("/recent-events", async (req, res) => {
+  try {
+    const events = await eventCollection
+      .find()
+      .sort({ eventDate: 1 })
+      .limit(6)
+      .toArray();
+    res.status(200).send(events);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failed to fetch recent events", error: err.message });
+  }
+});
+
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
