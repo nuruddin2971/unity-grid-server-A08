@@ -113,6 +113,21 @@ app.post("/events/:id/join", async (req, res) => {
   }
 });
 
+// Joined events er server
+app.get("/joined-events/:email", async (req, res) => {
+  try {
+    const events = await eventCollection
+      .find({ members: req.params.email })
+      .sort({ eventDate: 1 })
+      .toArray();
+    res.send(events);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failed to fetch joined events", error: err.message });
+  }
+});
+
 // Home page e data show korar jonno
 app.get("/recent-events", async (req, res) => {
   try {
