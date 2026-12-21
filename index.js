@@ -90,7 +90,7 @@ app.post("/events/:id/join", async (req, res) => {
     const event = await eventCollection.findOne({ _id: new ObjectId(eventId) });
     if (!event) return res.status(404).send({ message: "Event not found" });
 
-    if (event.userEmail === email) {
+    if (event.creatorEmail === email) {
       return res
         .status(400)
         .send({ message: "You are the creator of this event" });
@@ -141,6 +141,50 @@ app.get("/recent-events", async (req, res) => {
     res
       .status(500)
       .send({ message: "Failed to fetch recent events", error: err.message });
+  }
+});
+
+// Nijer create kora event anar jonno
+app.get("/my-events/:email", async (req, res) => {
+  try {
+    const events = await eventCollection
+      .find({ creatorEmail: req.params.email })
+      .sort({ createdAt: -1 })
+      .toArray();
+    res.send(events);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failed to fetch your events", error: err.message });
+  }
+});
+
+// Nijer create kora event update korar jonno
+app.put("/events/:id", async (req, res) => {
+  try {
+    const result = await eventCollection.updateOne(
+      { _id: new ObjectId(req.params.id) },
+      { $set: req.body },
+    );
+    res.send(result);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failed to update event", error: err.message });
+  }
+});
+
+// Nijer create kora event delete korar jonno
+app.delete("/events/:id", async (req, res) => {
+  try {
+    const result = await eventCollection.deleteOne({
+      _id: new ObjectId(req.params.id),
+    });
+    res.send(result);
+  } catch (err) {
+    res
+      .status(500)
+      .send({ message: "Failed to delete event", error: err.message });
   }
 });
 
