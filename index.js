@@ -2,6 +2,7 @@ import express from "express";
 import "dotenv/config";
 import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const app = express();
 // app.use(cors());
@@ -38,6 +39,35 @@ const mongoClient = await connectToMongoDB();
 
 const db = mongoClient.db("unity-grid");
 eventCollection = db.collection("events");
+
+// jwt middleware
+const verifyToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).send({ msg: "Unauthorized!" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).send({ msg: "Unauthorized!" });
+  }
+
+  const JWKS = createRemoteJWKSet(
+    new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
+  );
+
+  try {
+    const { payload } = await jwtVerify(token, JWKS);
+
+    next();
+  } catch (error) {
+    return res.status(500).send({ msg: "Server Error!" });
+  }
+};
+
+// -------------- All Routs --------------
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
 });
@@ -50,7 +80,7 @@ app.post("/create-event", async (req, res) => {
 });
 
 // Create event page er jonno data read kora and data server theke show kora.
-app.get("/create-event", async (req, res) => {
+app.get("/events", async (req, res) => {
   try {
     const events = await eventCollection
       .find()
