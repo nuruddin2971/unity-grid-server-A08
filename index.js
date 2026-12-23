@@ -40,7 +40,8 @@ const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("unity-grid");
 eventCollection = db.collection("events");
 
-// jwt middleware
+// --------------------- jwt middleware ---------------------
+
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
@@ -68,18 +69,19 @@ const verifyToken = async (req, res, next) => {
 };
 
 // -------------- All Routs --------------
+
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
 });
 
 // Create event page er jonno data create kora and data server e send kora
-app.post("/create-event", async (req, res) => {
+app.post("/create-event", verifyToken, async (req, res) => {
   const data = req.body;
   const result = await eventCollection.insertOne(data);
   res.send(result);
 });
 
-// Create event page er jonno data read kora and data server theke show kora.
+// Create event page er data server theke show kora.
 app.get("/events", async (req, res) => {
   try {
     const events = await eventCollection
@@ -190,7 +192,8 @@ app.get("/my-events/:email", async (req, res) => {
 });
 
 // Nijer create kora event update korar jonno
-app.put("/events/:id", async (req, res) => {
+app.put("/events/:id", verifyToken, async (req, res) => {
+  console.log("from update request", req.headers.authorization);
   try {
     const result = await eventCollection.updateOne(
       { _id: new ObjectId(req.params.id) },
