@@ -8,7 +8,7 @@ const app = express();
 // app.use(cors());
 app.use(
   cors({
-    origin: ["https://unity-grid-tau.vercel.app"],
+    origin: ["https://unity-grid-tau.vercel.app/"],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
