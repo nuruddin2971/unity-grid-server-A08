@@ -5,7 +5,14 @@ import cors from "cors";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const app = express();
-app.use(cors());
+app.use(
+  cors({
+    origin: "https://unity-grid-livid.vercel.app",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: false,
+  }),
+);
 // app.use(
 //   cors({
 //     origin: ["https://unity-grid-livid.vercel.app"],
