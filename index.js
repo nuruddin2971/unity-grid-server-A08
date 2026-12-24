@@ -9,7 +9,7 @@ app.use(
     origin: "https://unity-grid-livid.vercel.app",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: false,
+    credentials: true,
   }),
 );
 // app.use(
