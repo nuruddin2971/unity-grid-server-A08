@@ -2,7 +2,7 @@ const express = require("express");
 require("dotenv").config();
 const { MongoClient, ObjectId } = require("mongodb");
 const cors = require("cors");
-const { createRemoteJWKSet, jwtVerify } = require("jose");
+
 
 const app = express();
 app.use(
@@ -46,6 +46,32 @@ const eventCollection = db.collection("events");
 
 // --------------------- jwt middleware ---------------------
 
+// const verifyToken = async (req, res, next) => {
+//   const authHeader = req.headers.authorization;
+
+//   if (!authHeader) {
+//     return res.status(401).send({ msg: "Unauthorized!" });
+//   }
+
+//   const token = authHeader.split(" ")[1];
+
+//   if (!token) {
+//     return res.status(401).send({ msg: "Unauthorized!" });
+//   }
+
+//   const JWKS = createRemoteJWKSet(
+//     new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
+//   );
+
+//   try {
+//     const { payload } = await jwtVerify(token, JWKS);
+
+//     next();
+//   } catch (error) {
+//     return res.status(500).send({ msg: "Server Error!" });
+//   }
+// };
+
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
@@ -59,19 +85,22 @@ const verifyToken = async (req, res, next) => {
     return res.status(401).send({ msg: "Unauthorized!" });
   }
 
-  const JWKS = createRemoteJWKSet(
-    new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
-  );
-
   try {
+    // Dynamically import jose
+    const { createRemoteJWKSet, jwtVerify } = await import("jose");
+
+    const JWKS = createRemoteJWKSet(
+      new URL(`${process.env.CLIENT_URL}/api/auth/jwks`)
+    );
+
     const { payload } = await jwtVerify(token, JWKS);
 
     next();
   } catch (error) {
-    return res.status(500).send({ msg: "Server Error!" });
+    console.error("JWT Verification Error:", error);
+    return res.status(401).send({ msg: "Unauthorized!" });
   }
 };
-
 // -------------- All Routs --------------
 
 app.get("/", (req, res) => {
