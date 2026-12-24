@@ -253,6 +253,10 @@ app.delete("/events/:id", async (req, res) => {
   }
 });
 
+app.get("/test", (req, res) => {
+  res.send("Test route working!");
+});
+
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
