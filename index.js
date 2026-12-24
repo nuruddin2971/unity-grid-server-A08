@@ -1,8 +1,8 @@
-import express from "express";
-import "dotenv/config";
-import { MongoClient, ObjectId } from "mongodb";
-import cors from "cors";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+const express = require("express");
+require("dotenv").config();
+const { MongoClient, ObjectId } = require("mongodb");
+const cors = require("cors");
+const { createRemoteJWKSet, jwtVerify } = require("jose");
 
 const app = express();
 app.use(
@@ -26,26 +26,23 @@ app.use(express.json());
 const port = process.env.PORT;
 
 const client = new MongoClient(process.env.MONGODB_URI);
-let eventCollection;
 
 // database connection function
 
-export async function connectToMongoDB() {
-  try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
+// export async function connectToMongoDB() {
+//   try {
+//     await client.connect();
+//     console.log("You successfully connected to MongoDB!");
 
-    return client;
-  } catch (err) {
-    console.error("MongoDB Connection Error:", err);
-    throw err;
-  }
-}
+//     return client;
+//   } catch (err) {
+//     console.error("MongoDB Connection Error:", err);
+//     throw err;
+//   }
+// }
 
-const mongoClient = await connectToMongoDB();
-
-const db = mongoClient.db("unity-grid");
-eventCollection = db.collection("events");
+const db = client.db("unity-grid");
+const eventCollection = db.collection("events");
 
 // --------------------- jwt middleware ---------------------
 
@@ -231,5 +228,3 @@ app.delete("/events/:id", async (req, res) => {
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
-
-export default app;
