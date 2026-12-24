@@ -12,64 +12,19 @@ app.use(
     credentials: true,
   }),
 );
-// app.use(
-//   cors({
-//     origin: ["https://unity-grid-livid.vercel.app"],
-//     credentials: true,
-//     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-//     allowedHeaders: ["Content-Type", "Authorization"],
-//   }),
-// );
+
 app.use(express.json());
 
 const port = process.env.PORT;
 
 const client = new MongoClient(process.env.MONGODB_URI);
 
-// database connection function
-
-// export async function connectToMongoDB() {
-//   try {
-//     await client.connect();
-//     console.log("You successfully connected to MongoDB!");
-
-//     return client;
-//   } catch (err) {
-//     console.error("MongoDB Connection Error:", err);
-//     throw err;
-//   }
-// }
 
 const db = client.db("unity-grid");
 const eventCollection = db.collection("events");
 
 // --------------------- jwt middleware ---------------------
 
-// const verifyToken = async (req, res, next) => {
-//   const authHeader = req.headers.authorization;
-
-//   if (!authHeader) {
-//     return res.status(401).send({ msg: "Unauthorized!" });
-//   }
-
-//   const token = authHeader.split(" ")[1];
-
-//   if (!token) {
-//     return res.status(401).send({ msg: "Unauthorized!" });
-//   }
-
-//   const JWKS = createRemoteJWKSet(
-//     new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
-//   );
-
-//   try {
-//     const { payload } = await jwtVerify(token, JWKS);
-
-//     next();
-//   } catch (error) {
-//     return res.status(500).send({ msg: "Server Error!" });
-//   }
-// };
 
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -85,7 +40,7 @@ const verifyToken = async (req, res, next) => {
   }
 
   try {
-    // Dynamically import jose
+
     const { createRemoteJWKSet, jwtVerify } = await import("jose");
 
     const JWKS = createRemoteJWKSet(
