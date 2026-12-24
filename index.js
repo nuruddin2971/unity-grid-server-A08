@@ -3,7 +3,6 @@ require("dotenv").config();
 const { MongoClient, ObjectId } = require("mongodb");
 const cors = require("cors");
 
-
 const app = express();
 app.use(
   cors({
@@ -90,7 +89,7 @@ const verifyToken = async (req, res, next) => {
     const { createRemoteJWKSet, jwtVerify } = await import("jose");
 
     const JWKS = createRemoteJWKSet(
-      new URL(`${process.env.CLIENT_URL}/api/auth/jwks`)
+      new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
     );
 
     const { payload } = await jwtVerify(token, JWKS);
@@ -254,6 +253,7 @@ app.delete("/events/:id", async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-});
+// app.listen(port, () => {
+//   console.log(`Example app listening on port ${port}`);
+// });
+module.exports = app;
